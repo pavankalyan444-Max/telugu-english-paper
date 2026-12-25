@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data and experiment outputs (large/generated)
+datasets/*.csv
+datasets/splits/*.csv
+experiments/reports/*.csv
+experiments/reports/*.json
+experiments/predictions/*.csv
+experiments/metrics/*.csv
+experiments/logs/*.log
+
+# Environment
+.env
+.env.local

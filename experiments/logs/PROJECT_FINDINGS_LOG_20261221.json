@@ -1,0 +1,292 @@
+{
+  "project": {
+    "title": "Predictive Reliability of Telugu-English Code-Mixed Sentiment Models Under Natural Transliteration and Domain Shift",
+    "log_date": "2026-12-21",
+    "status": "EXP003 closed; EXP004 not started",
+    "purpose": "Consolidated record of verified findings for paper writing. All claims supported by evidence shown in project chat. Unsupported claims marked explicitly."
+  },
+  "dataset": {
+    "parsing": {
+      "source_file": "datasets/codemix_sentiment_data.txt",
+      "total_lines": 79471,
+      "non_empty_lines": 39736,
+      "parsed_records": 19868,
+      "invalid_records": 0,
+      "alignment_errors": 0,
+      "labels": ["POS", "NEG", "NTL"],
+      "original_counts": {"NTL": 4222, "NEG": 7717, "POS": 7929}
+    },
+    "cleaning": {
+      "exact_duplicate_records": 74,
+      "unique_sentence_strings": 19724,
+      "conflicting_label_groups_excluded": 51,
+      "conflict_adjudication": "No second Telugu-English speaker available; excluded, documented limitation",
+      "clean_records_total": 19673,
+      "clean_counts": {"POS": 7864, "NEG": 7659, "NTL": 4150}
+    },
+    "splits": {
+      "stratified": true,
+      "random_state": 42,
+      "train": 13771,
+      "validation": 2951,
+      "test": 2951,
+      "duplicates_removed_before_split": true,
+      "source_ids_available": false,
+      "source_level_independence_guaranteed": false,
+      "test_set_untouched_at_log_time": true
+    }
+  },
+  "exp001_baseline": {
+    "model": "TF-IDF + Logistic Regression",
+    "config": {
+      "tfidf": {"lowercase": true, "ngram_range": [1, 2], "min_df": 2, "max_features": 100000},
+      "classifier": {"max_iter": 2000, "random_state": 42}
+    },
+    "validation_metrics": {
+      "accuracy": 0.7963,
+      "macro_f1": 0.7717,
+      "weighted_f1": 0.7946
+    },
+    "per_class": {
+      "NEG": {"precision": 0.84, "recall": 0.86, "f1": 0.85},
+      "NTL": {"precision": 0.68, "recall": 0.62, "f1": 0.65},
+      "POS": {"precision": 0.81, "recall": 0.83, "f1": 0.82}
+    },
+    "confusion_matrix": {
+      "order": ["NEG", "NTL", "POS"],
+      "rows_actual_cols_predicted": [
+        [985, 74, 90],
+        [91, 384, 147],
+        [90, 109, 981]
+      ]
+    },
+    "finding": "Neutral (NTL) is the weakest class (F1 0.65); neutral examples are frequently classified as positive or negative."
+  },
+  "exp002_error_analysis": {
+    "design": {
+      "total_examples": 60,
+      "random_errors": 30,
+      "high_confidence_errors": 30,
+      "exact_sentence_overlap": false,
+      "human_reviewers": 1,
+      "inter_annotator_agreement": null,
+      "exploratory": true,
+      "ai_assistance_disclosed": "Gemini may have assisted with initial categorization or notes; disclose in paper methodology if used"
+    },
+    "combined_error_categories": {
+      "context_dependent": 18,
+      "ambiguous_sentiment": 14,
+      "code_mixing": 9,
+      "negation": 9,
+      "sarcasm_irony": 6,
+      "transliteration_spelling": 2,
+      "other_unclear": 2,
+      "total": 60
+    },
+    "possible_label_issues": {"yes": 23, "uncertain": 15, "no": 22},
+    "mean_model_confidence": {
+      "random_sample": 0.4952,
+      "high_confidence_sample": 0.8291
+    },
+    "critical_caveat": "Only 2 of 60 reviewed errors were transliteration/spelling. Do NOT claim transliteration is a dominant error source. The audit is exploratory and does not establish prevalence among all 601 validation errors. High-confidence sample was deliberately selected, not random."
+  },
+  "exp003_spelling_variation": {
+    "exp003_01_token_extraction": {
+      "train_rows": 13771,
+      "columns": ["label", "sentence", "tags"],
+      "te_tagged_occurrences": 112083,
+      "te_tagged_unique": 22452,
+      "alignment_errors": 0,
+      "top_tokens": {
+        "lo": 2452, "ga": 1899, "gaa": 1890, "ani": 1478, "anna": 1394,
+        "ra": 1327, "ni": 1240, "kuda": 1086, "oka": 749, "pani": 660,
+        "ee": 640, "aa": 617, "chala": 615, "ante": 578, "em": 557,
+        "tho": 541, "na": 525, "telugu": 472, "inka": 461, "nee": 453
+      }
+    },
+    "exp003_05_romanized_extraction": {
+      "note": "te tag identifies Telugu, not Romanized Telugu specifically. Operational definition: te-tagged tokens matching ^[a-z]+$. Heuristic, not a linguistic classifier.",
+      "te_tagged_unique_all_scripts": 22452,
+      "te_tagged_occurrences_all_scripts": 112083,
+      "romanized_unique_latin_script": 22377,
+      "romanized_occurrences_latin_script": 111995,
+      "excluded_non_latin_unique": 75,
+      "excluded_non_latin_occurrences": 88,
+      "excluded_tokens_inspection": {
+        "telugu_script_tokens": 2,
+        "telugu_script_examples": ["దెంగితే", "దీన్ని"],
+        "telugu_script_frequency_each": 1,
+        "other_excluded": "~73 non-ASCII Latin tokens (French, Spanish, Vietnamese, Igbo, Croatian), hyphen/underscore/punctuation artifacts",
+        "exclusion_benign": true
+      },
+      "defensible_methodology_statement": "Romanized Telugu was operationalized as te-tagged tokens matching ^[a-z]+$. Of 22,452 te-tagged unique tokens, 22,377 (99.7%) were Latin-script; 75 (0.3%) were excluded. Manual inspection confirmed the excluded tokens were predominantly non-Telugu Latin-script tokens mis-tagged as Telugu, punctuation/hyphen artifacts, and 2 one-off Telugu-script tokens. The exclusion does not affect the Romanized-Telugu analysis."
+    },
+    "exp003_02_candidate_generation": {
+      "input": "datasets/splits/train.csv",
+      "total_sentences": 13771,
+      "alignment_errors": 0,
+      "te_tagged_occurrences": 112083,
+      "latin_script_telugu_occurrences": 111995,
+      "excluded_non_latin_tokens": 88,
+      "unique_eligible_tokens": 2326,
+      "tokens_compared": 1000,
+      "minimum_frequency": 5,
+      "minimum_token_length": 4,
+      "minimum_similarity": 0.75,
+      "candidate_pairs_found": 1156,
+      "method": "Pairwise Levenshtein distance",
+      "coverage_limitation": "1,000 of 2,326 eligible tokens compared (43.0%); 1,326 (57.0%) not compared",
+      "short_token_exclusion": "minimum token length 4 excludes high-frequency short tokens (ga/gaa, lo, ra, ni) from candidate generation"
+    },
+    "exp003_03_batch1_verification": {
+      "pairs": 30,
+      "rows": 180,
+      "random_seed": 42,
+      "validator_passed": true,
+      "row_distribution": {"Yes": 34, "No": 146, "Uncertain": 0},
+      "pair_distribution": {"Yes": 5, "No": 24, "Mixed": 1},
+      "mixed_pair": {"pair_id": 21, "words": ["antha", "anta"], "row_level": true, "yes_rows": 4, "no_rows": 2, "yes_sense": "quantifier 'that much/all'", "no_sense": "quotative 'apparently/they say'"},
+      "candidate_generation_precision_pair_level": 0.167,
+      "confirmed_batch1_clusters": [
+        ["kuda", "koda", "kudaa"],
+        ["chala", "chaala", "chaalaa"],
+        ["ante", "antey"],
+        ["antha", "anta"]
+      ],
+      "systematic_false_positive": "anna family accounted for 8 of 30 pairs (26.7%), all No. High-frequency address terms are a systematic false-positive source."
+    },
+    "exp003_06_batch2_verification": {
+      "selection": {
+        "excluded_known_false_positive_words": 26,
+        "excluded_already_verified_pairs": 30,
+        "edit_distance_filter": 1,
+        "min_combined_frequency": 50,
+        "similarity_bands": [[0.75, 0.80], [0.80, 0.85], [0.85, 0.90], [0.90, 1.00]],
+        "pairs_per_band": 15,
+        "random_seed": 42
+      },
+      "funnel": {
+        "initial_candidates": 1156,
+        "after_false_positive_exclusion": 1051,
+        "after_verified_pair_exclusion": 1048,
+        "after_edit_distance_eq_1": 841,
+        "after_combined_frequency_ge_50": 644
+      },
+      "band_counts": {"0.75-0.80": 148, "0.80-0.85": 360, "0.85-0.90": 130, "0.90-1.00": 6},
+      "sampled_pairs": 51,
+      "output_rows_before_dedup": 306,
+      "duplicate_pair_sentence_rows": 7,
+      "duplicate_cause": "Token appeared twice in same sentence; token-to-sentence index added it twice",
+      "duplicate_annotation_identical": true,
+      "rows_after_dedup": 299,
+      "validator_passed": true,
+      "row_distribution": {"Yes": 140, "No": 153, "Uncertain": 6},
+      "pair_distribution": {"Yes": 24, "No": 26, "Uncertain": 1},
+      "uncertain_pair": {"pair_id": 19, "words": ["asal", "asala"]},
+      "candidate_generation_precision": 0.471,
+      "revisions_v1_to_v2": [
+        {"pair_id": 12, "words": ["mawa", "mama"], "v1": "Uncertain", "v2": "No", "reason": "different lexemes"},
+        {"pair_id": 39, "words": ["bagundi", "bagundu"], "v1": "Uncertain", "v2": "No", "reason": "mood difference: indicative vs optative"},
+        {"pair_id": 19, "words": ["asal", "asala"], "v1": "Uncertain", "v2": "Uncertain", "reason": "context-dependent"}
+      ],
+      "transitivity_checked": true
+    },
+    "exp003_08_final_variant_inventory": {
+      "combined_rows": 479,
+      "combined_unique_pairs": 81,
+      "yes_rows": 174,
+      "unique_yes_pairs": 30,
+      "variant_clusters": 24,
+      "words_in_clusters": 54,
+      "cluster_size_distribution": {"size_4": 1, "size_3": 4, "size_2": 19},
+      "combined_precision": 0.358,
+      "clusters": [
+        {"id": 1, "size": 4, "words": ["chesthunaru", "chesthunnaru", "chestunaru", "chestunnaru"]},
+        {"id": 2, "size": 3, "words": ["bagndhi", "bhagndhi", "bhagndi"]},
+        {"id": 3, "size": 3, "words": ["chaala", "chaalaa", "chala"]},
+        {"id": 4, "size": 3, "words": ["endhuku", "enduku", "yenduku"]},
+        {"id": 5, "size": 3, "words": ["koda", "kuda", "kudaa"]},
+        {"id": 6, "size": 2, "words": ["aayana", "ayana"]},
+        {"id": 7, "size": 2, "words": ["andhariki", "anndhariki"]},
+        {"id": 8, "size": 2, "words": ["anipinchindhi", "anipinchindi"]},
+        {"id": 9, "size": 2, "words": ["anta", "antha"], "caveat": "quantity sense only; quotative anta rows are No; requires context filter"},
+        {"id": 10, "size": 2, "words": ["ante", "antey"]},
+        {"id": 11, "size": 2, "words": ["anukuna", "anukunna"]},
+        {"id": 12, "size": 2, "words": ["asalu", "assalu"]},
+        {"id": 13, "size": 2, "words": ["bale", "bane"], "caveat": "near-synonyms, not strict orthographic variants; low confidence; report separately or exclude"},
+        {"id": 14, "size": 2, "words": ["bhagundhi", "bhagundi"]},
+        {"id": 15, "size": 2, "words": ["chesaaru", "chesaru"]},
+        {"id": 16, "size": 2, "words": ["chetha", "chettha"]},
+        {"id": 17, "size": 2, "words": ["edaina", "edina"]},
+        {"id": 18, "size": 2, "words": ["elanti", "ilanti"]},
+        {"id": 19, "size": 2, "words": ["lekapothe", "lekapothey"]},
+        {"id": 20, "size": 2, "words": ["undhi", "undhii"]},
+        {"id": 21, "size": 2, "words": ["untadi", "vuntadi"]},
+        {"id": 22, "size": 2, "words": ["vaadi", "vadi"]},
+        {"id": 23, "size": 2, "words": ["vaadiki", "vadiki"]},
+        {"id": 24, "size": 2, "words": ["valaki", "vallaki"]}
+      ],
+      "methodology_statement": "Natural Romanized spelling variants were identified through a two-stage manual verification of 1,156 Levenshtein-distance candidate pairs. A pilot batch of 30 pairs (16.7% precision) was followed by a stratified batch of 51 pairs (47.1% precision). After deduplication and connected-component clustering, 30 verified Yes pairs yielded 24 variant clusters covering 54 unique word forms. The largest cluster (chestunnaru family) has 4 variants; 19 clusters are binary pairs."
+    }
+  },
+  "methodological_findings": [
+    "Naive edit-distance candidate generation has low precision in Telugu-English: 16.7% on a 30-pair pilot. High-frequency address terms (anna family: 8/30 pairs, all No) are a systematic false-positive source.",
+    "Stratified sampling with false-positive exclusion roughly triples precision: 47.1% in batch 2 (edit distance 1, combined frequency >= 50, similarity-stratified).",
+    "Vowel-length, gemination, t/th, d/dh, v-prefix, y-prefix, final-y, and vowel-insertion patterns account for the confirmed variants.",
+    "Te-tagging is not Romanization-filtering: 99.7% of te-tagged unique tokens were Latin-script, but the 0.3% excluded were mostly non-Telugu Latin-script tokens mis-tagged, not Telugu script.",
+    "Transitivity conflicts are a real annotation risk in variant-expansion studies; connected-component clustering after verification resolves them.",
+    "Duplicate (pair_id, sentence) rows arise when a token appears twice in a sentence; dedupe before analysis."
+  ],
+  "known_limitations": [
+    "No second Telugu-English speaker for label-conflict adjudication; 51 conflicting groups excluded.",
+    "No source/author IDs; source-level split independence cannot be guaranteed.",
+    "EXP002 audit: one reviewer, no inter-annotator agreement, exploratory only.",
+    "Candidate generation compared 1,000 of 2,326 eligible tokens; short tokens (<4 chars) excluded.",
+    "Batch-1 precision 16.7%; batch-2 47.1%; combined 35.8% - the inventory is a curated subset, not exhaustive.",
+    "Only 24 clusters / 54 words; 19 clusters are binary pairs. Perturbation sample sizes per cluster will be small.",
+    "Clusters 9 and 13 require special handling.",
+    "Test set untouched at time of this log."
+  ],
+  "claims_not_supported": [
+    "Transliteration is the dominant error source - only 2/60 EXP002 errors.",
+    "The model produces high-confidence errors under spelling variation - this is the EXP004 hypothesis, not a finding.",
+    "Calibration/selective prediction recovers reliability - not yet tested.",
+    "First of its kind / novelty claims - related work exists (Kusampudi et al. 2021; Rayala et al. 2023; Ahuja et al. 2022; Desai & Durrett 2020; Yang & Chai 2025; Krishnaram, Hu & Saravanan 2026 preprint).",
+    "22,452 unique Romanized Telugu tokens - must use 22,377 with the Latin-script qualifier.",
+    "Cross-domain generalization - no separate domain dataset available."
+  ],
+  "status_table": {
+    "dataset_parsing": "Completed",
+    "dataset_cleaning": "Completed",
+    "train_validation_test_split": "Completed",
+    "exp001_baseline": "Completed (val acc 0.7963)",
+    "exp002_error_audit": "Completed (exploratory)",
+    "exp003_01_token_extraction": "Completed",
+    "exp003_02_candidate_generation": "Completed (1,156 candidates)",
+    "exp003_03_batch1_verification": "Completed, validated",
+    "exp003_05_romanized_extraction": "Completed (22,377 / 111,995)",
+    "exp003_06_batch2_verification": "Completed, validated (dedup)",
+    "exp003_08_variant_inventory": "Completed (24 clusters, 54 words)",
+    "exp004_controlled_experiment": "Not started - protocol pending"
+  },
+  "key_file_paths": {
+    "clean_data": "datasets/clean_dataset.csv",
+    "splits": {
+      "train": "datasets/splits/train.csv",
+      "validation": "datasets/splits/validation.csv",
+      "test": "datasets/splits/test.csv"
+    },
+    "exp003_01": "experiments/predictions/EXP003_01_20261221_163110_UTC_telugu_token_frequencies.csv",
+    "exp003_02": "experiments/reports/EXP003_02_20261221_175415_UTC_spelling_candidates.csv",
+    "exp003_03_v3": "experiments/reports/EXP003_03_20261221_175950_UTC_manual_verification_completed-v3.csv",
+    "exp003_05": "experiments/reports/EXP003_05_20261221_182611_UTC_romanized_telugu_token_frequencies.csv",
+    "exp003_06_dedup": "experiments/reports/EXP003_06_20261221_183337_UTC_verification_batch2_completed-v2-dedup.csv",
+    "exp003_08": {
+      "clusters": "experiments/reports/EXP003_08_20261221_185128_UTC_variant_clusters.csv",
+      "yes_pairs": "experiments/reports/EXP003_08_20261221_185128_UTC_verified_yes_pairs.csv",
+      "summary": "experiments/reports/EXP003_08_20261221_185128_UTC_variant_cluster_summary.csv",
+      "metadata": "experiments/reports/EXP003_08_20261221_185128_UTC_metadata.json"
+    }
+  },
+  "next_action": "Draft EXP004 protocol (perturbation construction, metrics: accuracy, macro-F1, ECE, HCER@0.95, risk-coverage, AURC; validation set only; test set untouched). Do not start EXP004 until protocol is reviewed."
+}

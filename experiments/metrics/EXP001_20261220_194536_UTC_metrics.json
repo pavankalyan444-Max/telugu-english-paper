@@ -1,0 +1,31 @@
+{
+    "run_id": "EXP001_20261220_194536_UTC",
+    "experiment_name": "TFIDF_Logistic_Regression_Error_Analysis",
+    "timestamp_utc": "20261220_194536_UTC",
+    "accuracy": 0.796340223652999,
+    "macro_f1": 0.7716915607986929,
+    "weighted_f1": 0.7946404981428579,
+    "training_samples": 13771,
+    "validation_samples": 2951,
+    "correct_predictions": 2350,
+    "incorrect_predictions": 601,
+    "python_version": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "scikit_learn_version": "1.9.0",
+    "dataset_sha256": "771b4257b7cffb5b8a77d4c0fa5eeb6215a1c325db7755700079da7e3d3fd871",
+    "random_state": 42,
+    "model": "TF-IDF + Logistic Regression",
+    "tfidf": {
+        "ngram_range": [
+            1,
+            2
+        ],
+        "min_df": 2,
+        "max_features": 100000,
+        "lowercase": true
+    },
+    "classifier": {
+        "max_iter": 2000,
+        "random_state": 42
+    }
+}

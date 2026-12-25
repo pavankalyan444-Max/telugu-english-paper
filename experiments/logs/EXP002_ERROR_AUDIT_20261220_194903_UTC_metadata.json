@@ -1,0 +1,10 @@
+{
+    "run_id": "EXP002_ERROR_AUDIT_20261220_194903_UTC",
+    "timestamp_utc": "20261220_194903_UTC",
+    "source_prediction_file": "EXP001_20261220_194536_UTC_all_predictions.csv",
+    "total_validation_errors": 601,
+    "high_confidence_sample": 30,
+    "random_error_sample": 30,
+    "random_state": 42,
+    "test_set_used": false
+}
